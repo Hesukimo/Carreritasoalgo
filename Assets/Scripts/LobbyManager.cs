@@ -1,4 +1,5 @@
 
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using Unity.Netcode;
@@ -30,24 +31,20 @@ public class LobbyManager : MonoBehaviour
 			return;
 		}
 
-		// Comprobar que la conexión está iniciada
 		if (!NetworkManager.Singleton.IsListening)
 		{
 			Debug.LogWarning("Primero debes iniciar el Host.");
 			return;
 		}
 
-		// Solo el Host puede comenzar
 		if (!NetworkManager.Singleton.IsServer)
 		{
 			Debug.LogWarning("Solo el Host puede iniciar la partida.");
 			return;
 		}
 
-		// Obtener jugadores conectados
 		int jugadores = NetworkManager.Singleton.ConnectedClientsList.Count;
 
-		// Necesitamos mínimo 2 jugadores
 		if (jugadores < 2)
 		{
 			Debug.LogWarning(
@@ -61,7 +58,10 @@ public class LobbyManager : MonoBehaviour
 
 		Debug.Log("Iniciando partida con " + jugadores + " jugadores.");
 
-		// Cargar Escena para todos
+		// Nos suscribimos ANTES de cargar la escena (evitando duplicados)
+		NetworkManager.Singleton.SceneManager.OnLoadEventCompleted -= OnGameSceneLoaded;
+		NetworkManager.Singleton.SceneManager.OnLoadEventCompleted += OnGameSceneLoaded;
+
 		SceneEventProgressStatus status =
 			NetworkManager.Singleton.SceneManager.LoadScene(
 				GameSceneName,
@@ -71,7 +71,38 @@ public class LobbyManager : MonoBehaviour
 		if (status != SceneEventProgressStatus.Started)
 		{
 			startingGame = false;
+			NetworkManager.Singleton.SceneManager.OnLoadEventCompleted -= OnGameSceneLoaded;
 			Debug.LogError("Error al cargar Escena: " + status);
 		}
+	}
+
+	// Estático: sigue funcionando aunque este objeto se destruya al cambiar de escena
+	private static void OnGameSceneLoaded(
+		string sceneName,
+		LoadSceneMode loadSceneMode,
+		List<ulong> clientsCompleted,
+		List<ulong> clientsTimedOut)
+	{
+		if (sceneName != GameSceneName)
+			return;
+
+		// Nos desuscribimos para que no se repita
+		if (NetworkManager.Singleton != null)
+			NetworkManager.Singleton.SceneManager.OnLoadEventCompleted -= OnGameSceneLoaded;
+
+		if (NetworkManager.Singleton == null || !NetworkManager.Singleton.IsServer)
+			return;
+
+		// Buscar el HostTeleportButton que vive en la escena de juego
+		HostTeleportButton teleporter = Object.FindFirstObjectByType<HostTeleportButton>();
+
+		if (teleporter == null)
+		{
+			Debug.LogError("No se encontró HostTeleportButton en la escena " + sceneName);
+			return;
+		}
+
+		teleporter.TeleportAllPlayers();
+		Debug.Log("Jugadores teletransportados a sus posiciones.");
 	}
 }
