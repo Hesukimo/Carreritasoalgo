@@ -2,13 +2,10 @@ using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-/// <summary>
-/// Va en el prefab del jugador. Guarda el objeto actual (NetworkVariable escrita
-/// solo por el servidor) y gestiona su uso.
-/// </summary>
+
 public class PlayerPowerUpHolder : NetworkBehaviour
 {
-    [SerializeField] private Key useKey = Key.E;
+    [SerializeField] private Key useKey = Key.F;
 
     private readonly NetworkVariable<PowerUps> _current = new(
         PowerUps.None,

@@ -26,6 +26,7 @@ GameObject:
   - component: {fileID: 4746064976716283740}
   - component: {fileID: 7979237607123095182}
   - component: {fileID: 227568280817855868}
+  - component: {fileID: 3952431719988242395}
   m_Layer: 3
   m_Name: PlayerArmature_Networked
   m_TagString: Player
@@ -542,6 +543,19 @@ MonoBehaviour:
   database: {fileID: 11400000, guid: 876c3d8cae5f45746a04d8fceefe0f8a, type: 2}
   iconRenderer: {fileID: 7071438090380961950}
   hideForLocalPlayer: 0
+--- !u!114 &3952431719988242395
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2679278347713730378}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1c9ab9083e157c64986db50fd9d8b082, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerStatsReporter
+  ShowTopMostFoldoutHeaderGroup: 1
 --- !u!1 &3112563864998705408
 GameObject:
   m_ObjectHideFlags: 0

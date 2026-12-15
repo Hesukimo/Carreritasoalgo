@@ -14,7 +14,7 @@ public class RaceManager : NetworkBehaviour
     // Estado sincronizado de la carrera.
     public NetworkVariable<bool> GameOverState = new NetworkVariable<bool>(false, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
 
-    // ID del último pingüino
+    // ID del Ãºltimo pingÃ¼ino
     public NetworkVariable<ulong> WinnerID = new NetworkVariable<ulong>(ulong.MaxValue, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
 
     public override void OnNetworkSpawn()
@@ -34,14 +34,23 @@ public class RaceManager : NetworkBehaviour
 
         ulong clientId = player.OwnerClientId;
 
-        // No contar al mismo pingüino
+        // No contar al mismo pingÃ¼ino
         if (ArrivedPenguins.Contains(clientId)) { return; }
         ArrivedPenguins.Add(clientId);
         int jugadoresTotales = NetworkManager.Singleton.ConnectedClientsIds.Count;
 
         Debug.Log($"Penguin {clientId} got to the goal " + $"{ArrivedPenguins.Count} out of {jugadoresTotales}");
 
-        // Establecer ID del ganador en caso de que los demás hayan llegado
+        // Estadisticas: la ronda se decide cuando solo queda uno sin llegar
+        if (jugadoresTotales > 1 && ArrivedPenguins.Count == jugadoresTotales - 1 && StatsManager.Instance != null)
+        {
+            foreach (ulong id in NetworkManager.Singleton.ConnectedClientsIds)
+            {
+                if (!ArrivedPenguins.Contains(id)) { StatsManager.Instance.EndRound(id); break; }
+            }
+        }
+
+        // Establecer ID del ganador en caso de que los demÃ¡s hayan llegado
         if (ArrivedPenguins.Count >= jugadoresTotales)
         {
             WinnerID.Value = clientId;

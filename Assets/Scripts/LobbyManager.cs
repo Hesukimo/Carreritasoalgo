@@ -75,7 +75,7 @@ public class LobbyManager : MonoBehaviour
 		}
 	}
 
-	// Est·tico: sigue funcionando aunque este objeto se destruya al cambiar de escena
+	// Est√°tico: sigue funcionando aunque este objeto se destruya al cambiar de escena
 	private static void OnGameSceneLoaded(
 		string sceneName,
 		LoadSceneMode loadSceneMode,
@@ -97,11 +97,14 @@ public class LobbyManager : MonoBehaviour
 
 		if (teleporter == null)
 		{
-			Debug.LogError("No se encontrÛ HostTeleportButton en la escena " + sceneName);
+			Debug.LogError("No se encontr√≥ HostTeleportButton en la escena " + sceneName);
 			return;
 		}
 
 		teleporter.TeleportAllPlayers();
+
+		// Estadisticas: empieza a contar la ronda
+		if (StatsManager.Instance != null) StatsManager.Instance.BeginRound();
 		Debug.Log("Jugadores teletransportados a sus posiciones.");
 	}
 }

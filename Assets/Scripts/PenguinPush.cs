@@ -95,7 +95,10 @@ public class PenguinPush : NetworkBehaviour
 
         var receiver = target.GetComponent<PushReceiver>();
         if (receiver != null)
+        {
             receiver.ReceivePushRpc(direction.normalized * force);
+            Events.RaiseTackle(OwnerClientId); //Estadisticas
+        }
     }
 
     private void OnDrawGizmosSelected()

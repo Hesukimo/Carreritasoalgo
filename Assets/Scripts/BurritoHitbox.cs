@@ -25,9 +25,6 @@ public class BurritoHitbox : MonoBehaviour
 		_ownerPlayer = GetComponentInParent<NetworkObject>();
 	}
 
-	/// <summary>
-	/// Activa la hitbox desde el servidor.
-	/// </summary>
 	public void ActivateServer()
 	{
 		if (NetworkManager.Singleton == null || !NetworkManager.Singleton.IsServer) { return; }
@@ -91,6 +88,9 @@ public class BurritoHitbox : MonoBehaviour
 		direction.Normalize();
 
 		Debug.Log($"[BurritoHitbox] Jugador golpeado: {target.OwnerClientId}");
+
+		// Estadisticas: golpeado por un objeto
+		if (StatsManager.Instance != null) StatsManager.Instance.AddItemHit(target.OwnerClientId);
 
 		// Solicitar impulso mediante Events.
 		Events.RaisePlayerKnockback(target.OwnerClientId, direction, horizontalForce, verticalForce, controlLockDuration);

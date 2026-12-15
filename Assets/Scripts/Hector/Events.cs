@@ -38,6 +38,9 @@ public static class Events
 	public static void RaisePlayerKnockback(ulong clientId, Vector3 direction, float horizontalForce, float verticalForce, float duration) => OnBurritoKnockback?.Invoke(clientId, direction, horizontalForce, verticalForce, duration);
     public static void RaisePlayerPowerUpChanged(ulong clientId, PowerUps type) => OnPlayerPowerUpChanged?.Invoke(clientId, type);
 
+    public static event Action<ulong> OnTackle;
+    public static void RaiseTackle(ulong clientId) => OnTackle?.Invoke(clientId);
+
     public static event Action<ulong, float, float> OnSpeedBoost;
     public static void RaiseSpeedBoost(ulong clientId, float multiplier, float duration)
         => OnSpeedBoost?.Invoke(clientId, multiplier, duration);
@@ -52,5 +55,6 @@ public static class Events
         OnUseInputPressed = null;
         OnLocalPowerUpChanged = null;
         OnPlayerPowerUpChanged = null;
+        OnTackle = null;
     }
 }

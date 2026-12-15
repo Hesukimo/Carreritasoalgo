@@ -14,7 +14,7 @@ public class RelayManager : MonoBehaviour
     public static RelayManager Instance { get; private set; }
 
     [SerializeField] private int maxPlayers = 4;            //Incluye al host
-    [SerializeField] private bool useRandomProfile = true;  //Necesario para probar con 2 instancias en el mismo PC
+    [SerializeField] private bool useRandomProfile = false;  //Necesario para probar con 2 instancias en el mismo PC
 
     private Task _initTask;
 
