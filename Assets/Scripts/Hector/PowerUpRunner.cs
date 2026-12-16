@@ -8,14 +8,21 @@ public class PowerUpEffectRunner : NetworkBehaviour
     [SerializeField] private NetworkObject laxativesPrefab;
     [SerializeField] private float soapMultiplier = 1.5f;
     [SerializeField] private float soapDuration = 3f;
-    //...etc
+	[SerializeField] private float laxativeMultiplier = 5f;
+	[SerializeField] private float laxativeDuration = 1.5f;
+	//...etc
 
-    [Header("Jabón")]
+	[Header("Jabón")]
     [SerializeField] private LayerMask soapGroundLayers;      // capas de la rampa/suelo
     [SerializeField] private float soapThrowDistance = 6f;    // a cuántos metros hacia atrás cae la mancha
     [SerializeField] private float soapSurfaceOffset = 0.03f; // separación mínima para evitar z-fighting
 
-    public override void OnNetworkSpawn()
+	[Header("Laxantes")]
+	[SerializeField] private LayerMask laxativeGroundLayers;      // capas de la rampa/suelo
+	[SerializeField] private float laxativeThrowDistance = 3f;    // a cuántos metros hacia atrás cae la mancha
+	[SerializeField] private float laxativeSurfaceOffset = 0.03f; // separación mínima para evitar z-fighting
+
+	public override void OnNetworkSpawn()
     {
         if (!IsServer) return;
         Events.OnPowerUpUsed += HandlePowerUpUsed;
@@ -46,7 +53,42 @@ public class PowerUpEffectRunner : NetworkBehaviour
     private void UseLaxatives(ulong clientId, NetworkObject player)
     {
         Debug.Log("Usado laxantes");
-    }
+
+		// 1) Superficie bajo el pingüino (para conocer la inclinación de la rampa)
+		Vector3 origin = player.transform.position + Vector3.up * 0.5f;
+		if (!Physics.Raycast(origin, Vector3.down, out RaycastHit hit, 5f,
+				laxativeGroundLayers, QueryTriggerInteraction.Ignore))
+		{
+			Debug.LogWarning("[Laxative] No hay suelo bajo el jugador.");
+			return;
+		}
+
+		// 2) "Hacia atrás" pegado a la superficie (cuesta arriba), no en horizontal
+		Vector3 down = Vector3.ProjectOnPlane(Vector3.down, hit.normal).normalized;
+		if (down.sqrMagnitude < 0.0001f) down = Vector3.down;
+
+		Vector3 point = hit.point + down * laxativeThrowDistance;
+		Vector3 normal = hit.normal;
+
+		// 3) Reproyectar en el punto final por si la rampa cambia de inclinación
+		if (Physics.Raycast(point + normal * 2f, -normal, out RaycastHit spot, 6f,
+				laxativeGroundLayers, QueryTriggerInteraction.Ignore))
+		{
+			point = spot.point;
+			normal = spot.normal;
+		}
+
+		// 4) Modelo de pie sobre la superficie: su cara visible (-Z) mira a la normal,
+		//    y la parte de arriba del sprite apunta cuesta arriba.
+		Vector3 up = normal.normalized;
+		Vector3 forward = Vector3.ProjectOnPlane(player.transform.forward, normal).normalized;
+		Quaternion rot = Quaternion.LookRotation(forward, up);
+		Vector3 pos = point + normal * laxativeSurfaceOffset;
+
+		var pills = Instantiate(laxativesPrefab, pos, rot);
+		pills.GetComponent<LaxativePills>().Init(laxativeMultiplier, laxativeDuration);
+		pills.Spawn();
+	}
 
     private void UseBurrito(ulong clientId, NetworkObject player)
     {

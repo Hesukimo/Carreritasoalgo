@@ -528,14 +528,21 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PowerUpRunner
   ShowTopMostFoldoutHeaderGroup: 1
   soapPrefab: {fileID: 1801795450136126475, guid: 6a00994dd410f104aa6f108112cd3a38, type: 3}
-  laxativesPrefab: {fileID: 0}
+  laxativesPrefab: {fileID: 9150032749531008831, guid: 17a3affb119c63247a0d3885698b2a37, type: 3}
   soapMultiplier: 1.5
   soapDuration: 3
+  laxativeMultiplier: 5
+  laxativeDuration: 1.5
   soapGroundLayers:
     serializedVersion: 2
     m_Bits: 1
   soapThrowDistance: 6
   soapSurfaceOffset: 0.03
+  laxativeGroundLayers:
+    serializedVersion: 2
+    m_Bits: 1
+  laxativeThrowDistance: 3
+  laxativeSurfaceOffset: 0.03
 --- !u!1 &71039913
 GameObject:
   m_ObjectHideFlags: 0
