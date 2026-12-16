@@ -21,25 +21,25 @@ public class PlayerTeleportHandler : NetworkBehaviour
         // 0. Cancelar el deslizamiento para no llevar velocidad al nuevo sitio
         if (_slide != null) _slide.ResetSlide();
 
-        // 1. Desactivar el CharacterController para que no pelee con la nueva posicion
-        if (_characterController != null)
-        {
-            _characterController.enabled = false;
-        }
+        // 1. Congelar: desactiva el CharacterController hasta que acabe la cuenta atrás
+        SetCongelado(true);
 
         // 2. Mover el transform directamente
         transform.SetPositionAndRotation(targetPosition, targetRotation);
 
-        // 3. Volver a activar el CharacterController
-        if (_characterController != null)
-        {
-            _characterController.enabled = true;
-        }
-
-        // 4. Forzar al NetworkTransform a saltar sin interpolar
+        // 3. Forzar al NetworkTransform a saltar sin interpolar
         if (_networkTransform != null)
         {
             _networkTransform.Teleport(targetPosition, targetRotation, transform.localScale);
         }
+    }
+
+    // CountdownUI llama a SetCongelado(false) cuando sale el "¡YA!"
+    public void SetCongelado(bool congelado)
+    {
+        if (_characterController != null) _characterController.enabled = !congelado;
+
+        // Para que el deslizamiento no intente mover un controller desactivado
+        if (_slide != null) _slide.enabled = !congelado;
     }
 }

@@ -2392,7 +2392,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RelayManager
   maxPlayers: 4
-  useRandomProfile: 0
+  useRandomProfile: 1
 --- !u!4 &1520016298
 Transform:
   m_ObjectHideFlags: 0

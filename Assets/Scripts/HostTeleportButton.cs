@@ -5,19 +5,17 @@ using UnityEngine.InputSystem;
 public class HostTeleportButton : NetworkBehaviour
 {
     public Transform[] playerPositions;
+    public CountdownUI countdownUI;
 
-    void Update()
-    {
-        if(Keyboard.current.tKey.wasPressedThisFrame)
-        {
-            TeleportAllPlayers();
-        }
-    }
+    private double _horaSalida;
 
     public void TeleportAllPlayers()
     {
         // Only the Host/Server can initiate this
         if (!IsServer) return;
+
+        // No reiniciar si ya hay una cuenta atrás en marcha
+        if (NetworkManager.ServerTime.Time < _horaSalida) return;
 
         foreach (NetworkClient client in NetworkManager.Singleton.ConnectedClientsList)
         {
@@ -39,5 +37,15 @@ public class HostTeleportButton : NetworkBehaviour
                 );
             }
         }
+
+        // Momento en el que sale el "¡YA!": 0.5 s de margen + 3 s de cuenta
+        _horaSalida = NetworkManager.ServerTime.Time + 3.5;
+        StartCountdownRpc(_horaSalida);
+    }
+
+    [Rpc(SendTo.ClientsAndHost)]
+    private void StartCountdownRpc(double horaSalida)
+    {
+        countdownUI.Play(horaSalida);
     }
 }
