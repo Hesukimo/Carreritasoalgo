@@ -21,6 +21,10 @@ public class PenguinSlide : NetworkBehaviour
     [SerializeField] private float flatSpeed = 8f;
     [SerializeField] private float deceleration = 3f;
 
+    [Header("Ayuda según posición")]
+    [SerializeField] private float firstPlaceMultiplier = 0.9f; //El primero va un 10% más lento
+    [SerializeField] private float lastPlaceMultiplier = 1.12f; //El último va un 12% más rápido
+
     [Header("Frenado")]
     [SerializeField] private float brakeDeceleration = 6f;
     [SerializeField, Range(0f, 1f)] private float minSpeedPercent = 0.75f; //Minimo al frenar (% de la velocidad maxima)
@@ -42,6 +46,9 @@ public class PenguinSlide : NetworkBehaviour
     [SerializeField] private float turnSpeed = 10f;
 
     [SerializeField] private string slidingParam = "Sliding";
+
+    //Lo escribe el servidor y lo lee el dueño
+    private readonly NetworkVariable<float> _rankMultiplier = new NetworkVariable<float>(1f);
 
     private bool _sliding;
     private float _speed;
@@ -75,9 +82,30 @@ public class PenguinSlide : NetworkBehaviour
         }
     }
 
+    public override void OnNetworkSpawn()
+    {
+        if (IsServer) Events.OnRacePositionChanged += HandleRacePosition;
+    }
+
     public override void OnNetworkDespawn()
     {
+        if (IsServer) Events.OnRacePositionChanged -= HandleRacePosition;
         ResetSlide();
+    }
+
+    //Solo servidor
+    private void HandleRacePosition(ulong clientId, int position, int total)
+    {
+        if (clientId != OwnerClientId) return;
+
+        float multiplier = 1f;
+        if (total > 1)
+        {
+            if (position == 1) multiplier = firstPlaceMultiplier;
+            else if (position == total) multiplier = lastPlaceMultiplier;
+        }
+
+        _rankMultiplier.Value = multiplier;
     }
 
     private void Update()
@@ -135,6 +163,7 @@ public class PenguinSlide : NetworkBehaviour
 
         //Efectos
         float speedMult = effects != null ? effects.Multiplier(StatType.MoveSpeed) : 1f;
+        speedMult *= _rankMultiplier.Value; //Ayuda según posición en la carrera
 
         //Frenado (S / stick hacia atras)
         bool braking = input != null && input.move.y < -0.1f;

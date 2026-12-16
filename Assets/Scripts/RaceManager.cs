@@ -19,60 +19,98 @@ public class RaceManager : NetworkBehaviour
     // ID del último pingüino
     public NetworkVariable<ulong> WinnerID = new NetworkVariable<ulong>(ulong.MaxValue, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
 
-    [Tooltip("Texto donde se muestra tu posición (opcional)")]
+    [Tooltip("Texto donde cada jugador ve su posición (opcional)")]
     [SerializeField] private TMP_Text textoPosicion;
 
-    // Jugadores ordenados: el índice 0 va primero
-    private readonly List<NetworkObject> _clasificacion = new List<NetworkObject>();
-    public IReadOnlyList<NetworkObject> Clasificacion => _clasificacion;
+    [SerializeField] private float intervalo = 0.1f;
 
-    private void Update()
-    {
-        NetworkManager manager = NetworkManager.Singleton;
-        if (manager == null || !manager.IsListening)
-        {
-            _clasificacion.Clear();
-            if (textoPosicion != null) textoPosicion.text = "";
-            return;
-        }
+    [Tooltip("Ventaja en Z necesaria para adelantar (evita que la posición parpadee)")]
+    [SerializeField] private float margenAdelantamiento = 0.2f;
 
-        _clasificacion.Clear();
-        foreach (NetworkObject obj in manager.SpawnManager.SpawnedObjectsList)
-        {
-            if (obj.IsPlayerObject) _clasificacion.Add(obj);
-        }
-
-        _clasificacion.Sort(Comparar);
-
-        if (textoPosicion != null)
-        {
-            int posicion = GetPosicion(manager.LocalClientId);
-            textoPosicion.text = posicion > 0 ? $"{posicion}º / {_clasificacion.Count}" : "";
-        }
-    }
-
-    // Mayor Z = más adelantado. En caso de empate, por ID para que no parpadee
-    private static int Comparar(NetworkObject a, NetworkObject b)
-    {
-        int porZ = b.transform.position.z.CompareTo(a.transform.position.z);
-        return porZ != 0 ? porZ : a.OwnerClientId.CompareTo(b.OwnerClientId);
-    }
-
-    // Devuelve 1, 2, 3... o 0 si ese jugador no está
-    public int GetPosicion(ulong clientId)
-    {
-        for (int i = 0; i < _clasificacion.Count; i++)
-        {
-            if (_clasificacion[i].OwnerClientId == clientId) return i + 1;
-        }
-        return 0;
-    }
+    // Solo se usan en el servidor
+    private readonly List<NetworkClient> _orden = new List<NetworkClient>();
+    private readonly Dictionary<ulong, (int posicion, int total)> _ultimas = new Dictionary<ulong, (int, int)>();
+    private float _temporizador;
 
     public override void OnNetworkSpawn()
     {
-        Instance = this;
+        _orden.Clear();
+        _ultimas.Clear();
     }
 
+    private void Update()
+    {
+        if (!IsSpawned || !IsServer) return;
+
+        _temporizador -= Time.deltaTime;
+        if (_temporizador > 0f) return;
+        _temporizador = intervalo;
+
+        ActualizarJugadores();
+        Ordenar();
+        NotificarCambios();
+    }
+
+    private void ActualizarJugadores()
+    {
+        // Quitar a los que se han ido
+        for (int i = _orden.Count - 1; i >= 0; i--)
+        {
+            NetworkClient c = _orden[i];
+            if (c.PlayerObject == null || !NetworkManager.ConnectedClients.ContainsKey(c.ClientId))
+            {
+                _ultimas.Remove(c.ClientId);
+                _orden.RemoveAt(i);
+            }
+        }
+
+        // Añadir a los nuevos
+        foreach (NetworkClient c in NetworkManager.ConnectedClientsList)
+        {
+            if (c.PlayerObject != null && !_orden.Contains(c)) _orden.Add(c);
+        }
+    }
+
+    // Se parte del orden anterior: solo adelanta quien supera el margen en Z
+    private void Ordenar()
+    {
+        for (int i = 1; i < _orden.Count; i++)
+        {
+            for (int j = i; j > 0 && Z(_orden[j]) > Z(_orden[j - 1]) + margenAdelantamiento; j--)
+            {
+                (_orden[j], _orden[j - 1]) = (_orden[j - 1], _orden[j]);
+            }
+        }
+    }
+
+    private static float Z(NetworkClient c) => c.PlayerObject.transform.position.z;
+
+    private void NotificarCambios()
+    {
+        int total = _orden.Count;
+
+        for (int i = 0; i < total; i++)
+        {
+            ulong id = _orden[i].ClientId;
+            var actual = (posicion: i + 1, total);
+
+            if (_ultimas.TryGetValue(id, out var anterior) && anterior == actual) continue;
+            _ultimas[id] = actual;
+
+            // Evento en el servidor
+            Events.RaiseRacePositionChanged(id, actual.posicion, total);
+
+            // Aviso solo al jugador afectado
+            PosicionCambiadaRpc(actual.posicion, total, RpcTarget.Single(id, RpcTargetUse.Temp));
+        }
+    }
+
+    [Rpc(SendTo.SpecifiedInParams)]
+    private void PosicionCambiadaRpc(int posicion, int total, RpcParams rpcParams = default)
+    {
+        if (textoPosicion != null) textoPosicion.text = $"{posicion}º / {total}";
+        Events.PositionChange(posicion);
+    }
     public override void OnNetworkDespawn()
     {
         if (Instance == this) { Instance = null; }
