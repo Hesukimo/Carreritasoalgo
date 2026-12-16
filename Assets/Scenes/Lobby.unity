@@ -374,6 +374,7 @@ MonoBehaviour:
       MinSecondsBetweenUpdates: 0
       MaxSecondsBetweenUpdates: 0
     m_InternalValue: 18446744073709551615
+  textoPosicion: {fileID: 0}
 --- !u!65 &64298743
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -485,6 +486,7 @@ MonoBehaviour:
   - {fileID: 0}
   - {fileID: 0}
   - {fileID: 0}
+  countdownUI: {fileID: 0}
 --- !u!114 &64298749
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -696,6 +698,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::HostTeleportButton
   ShowTopMostFoldoutHeaderGroup: 1
   playerPositions: []
+  countdownUI: {fileID: 0}
 --- !u!114 &347742935
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1001,7 +1004,7 @@ MonoBehaviour:
   m_ProtocolType: 0
   m_UseWebSockets: 0
   m_UseEncryption: 0
-  m_MaxPacketQueueSize: 128
+  m_MaxPacketQueueSize: 512
   m_MaxPayloadSize: 6144
   m_HeartbeatTimeoutMS: 500
   m_ConnectTimeoutMS: 1000
@@ -1037,7 +1040,7 @@ MonoBehaviour:
     Prefabs:
       NetworkPrefabsLists:
       - {fileID: 11400000, guid: 6abfd1b2d0d875c4eabd75a07f31cdf3, type: 2}
-    TickRate: 30
+    TickRate: 64
     ClientConnectionBufferTimeout: 10
     ConnectionApproval: 0
     ConnectionData: 
@@ -2392,7 +2395,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RelayManager
   maxPlayers: 4
-  useRandomProfile: 1
+  useRandomProfile: 0
 --- !u!4 &1520016298
 Transform:
   m_ObjectHideFlags: 0
