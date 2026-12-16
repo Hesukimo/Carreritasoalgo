@@ -118,13 +118,13 @@ public class StatsManager : MonoBehaviour
     {
         if (UnityServices.State != ServicesInitializationState.Initialized) return;
 
-        string roundId = Guid.NewGuid().ToString("N");
+        string roundID = Guid.NewGuid().ToString("N");
 
         try
         {
             AnalyticsService.Instance.RecordEvent(new CustomEvent("roundSummary")
             {
-                { "roundId", roundId },
+                { "roundID", roundID },
                 { "durationSeconds", duration },
                 { "playerCount", _playerCount },
                 { "itemsUsed", _itemsUsed },
@@ -137,7 +137,7 @@ public class StatsManager : MonoBehaviour
             {
                 AnalyticsService.Instance.RecordEvent(new CustomEvent("powerUpResult")
                 {
-                    { "roundId", roundId },
+                    { "roundID", roundID },
                     { "powerUpType", item.type.ToString() },
                     { "isWinner", item.clientId == _winnerCache }
                 });
