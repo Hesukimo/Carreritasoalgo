@@ -52,7 +52,7 @@ public class PenguinSlide : NetworkBehaviour
 
     //Permite comprobar si el jugador en cuestión tiene las pesas encima
     PlayerPowerUpHolder PUH;
-	[SerializeField] private float weightsSlow = 0.9f;
+	private float weightsSlow = 0.9f;
 
     private bool _sliding;
     private float _speed;
