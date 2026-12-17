@@ -375,6 +375,8 @@ MonoBehaviour:
       MaxSecondsBetweenUpdates: 0
     m_InternalValue: 18446744073709551615
   textoPosicion: {fileID: 0}
+  intervalo: 0.1
+  margenAdelantamiento: 0.2
 --- !u!65 &64298743
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -502,13 +504,28 @@ MonoBehaviour:
   ShowTopMostFoldoutHeaderGroup: 1
   soapPrefab: {fileID: 0}
   laxativesPrefab: {fileID: 0}
+  weightsPrefab: {fileID: 0}
   soapMultiplier: 1.5
   soapDuration: 3
+  laxativeMultiplier: 5
+  laxativeDuration: 1.5
+  weightsMultiplier: 0.9
+  weightsDuration: 2
   soapGroundLayers:
     serializedVersion: 2
     m_Bits: 0
   soapThrowDistance: 6
   soapSurfaceOffset: 0.03
+  laxativeGroundLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  laxativeThrowDistance: 3
+  laxativeSurfaceOffset: 0.03
+  weightsGroundLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  weightsThrowDistance: 0.5
+  weightsSurfaceOffset: 0.03
 --- !u!1 &298960830
 GameObject:
   m_ObjectHideFlags: 0

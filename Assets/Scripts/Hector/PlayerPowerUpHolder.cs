@@ -7,7 +7,7 @@ public class PlayerPowerUpHolder : NetworkBehaviour
 {
     [SerializeField] private Key useKey = Key.F;
 
-    private readonly NetworkVariable<PowerUps> _current = new(
+    public readonly NetworkVariable<PowerUps> _current = new(
         PowerUps.None,
         NetworkVariableReadPermission.Everyone,
         NetworkVariableWritePermission.Server);

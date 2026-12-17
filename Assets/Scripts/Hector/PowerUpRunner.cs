@@ -6,10 +6,13 @@ public class PowerUpEffectRunner : NetworkBehaviour
     // Referencias (prefabs)
     [SerializeField] private NetworkObject soapPrefab;
     [SerializeField] private NetworkObject laxativesPrefab;
-    [SerializeField] private float soapMultiplier = 1.5f;
+	[SerializeField] private NetworkObject weightsPrefab;
+	[SerializeField] private float soapMultiplier = 1.5f;
     [SerializeField] private float soapDuration = 3f;
 	[SerializeField] private float laxativeMultiplier = 5f;
 	[SerializeField] private float laxativeDuration = 1.5f;
+	[SerializeField] private float weightsMultiplier = -0.9f;
+	[SerializeField] private float weightsDuration = 2f;
 	//...etc
 
 	[Header("Jabón")]
@@ -21,6 +24,11 @@ public class PowerUpEffectRunner : NetworkBehaviour
 	[SerializeField] private LayerMask laxativeGroundLayers;      // capas de la rampa/suelo
 	[SerializeField] private float laxativeThrowDistance = 3f;    // a cuántos metros hacia atrás cae la mancha
 	[SerializeField] private float laxativeSurfaceOffset = 0.03f; // separación mínima para evitar z-fighting
+
+	[Header("Pesas")]
+	[SerializeField] private LayerMask weightsGroundLayers;      // capas de la rampa/suelo
+	[SerializeField] private float weightsThrowDistance = 0.5f;    // a cuántos metros hacia atrás cae la mancha
+	[SerializeField] private float weightsSurfaceOffset = 0.03f; // separación mínima para evitar z-fighting
 
 	public override void OnNetworkSpawn()
     {
@@ -63,7 +71,7 @@ public class PowerUpEffectRunner : NetworkBehaviour
 			return;
 		}
 
-		// 2) "Hacia atrás" pegado a la superficie (cuesta arriba), no en horizontal
+		// 2) "Hacia abajo" pegado a la superficie (de pie), no en horizontal
 		Vector3 down = Vector3.ProjectOnPlane(Vector3.down, hit.normal).normalized;
 		if (down.sqrMagnitude < 0.0001f) down = Vector3.down;
 
@@ -78,8 +86,8 @@ public class PowerUpEffectRunner : NetworkBehaviour
 			normal = spot.normal;
 		}
 
-		// 4) Modelo de pie sobre la superficie: su cara visible (-Z) mira a la normal,
-		//    y la parte de arriba del sprite apunta cuesta arriba.
+		// 4) Modelo de pie sobre la superficie: su cara visible mira a la normal,
+		//    y la parte de arriba del modelo apunta cuesta arriba.
 		Vector3 up = normal.normalized;
 		Vector3 forward = Vector3.ProjectOnPlane(player.transform.forward, normal).normalized;
 		Quaternion rot = Quaternion.LookRotation(forward, up);
@@ -150,5 +158,40 @@ public class PowerUpEffectRunner : NetworkBehaviour
     private void UseWeights(ulong clientId, NetworkObject player)
     {
         Debug.Log("Usadas pesas");
-    }
+
+		// 1) Superficie bajo el pingüino (para conocer la inclinación de la rampa)
+		Vector3 origin = player.transform.position + Vector3.up * 0.5f;
+		if (!Physics.Raycast(origin, Vector3.down, out RaycastHit hit, 5f,
+				weightsGroundLayers, QueryTriggerInteraction.Ignore))
+		{
+			Debug.LogWarning("[Pesa] No hay suelo bajo el jugador.");
+			return;
+		}
+
+		// 2) "Hacia abajo" pegado a la superficie (de pie), no en horizontal
+		Vector3 down = Vector3.ProjectOnPlane(Vector3.down, hit.normal).normalized;
+		if (down.sqrMagnitude < 0.0001f) down = Vector3.down;
+
+		Vector3 point = hit.point + down * weightsThrowDistance;
+		Vector3 normal = hit.normal;
+
+		// 3) Reproyectar en el punto final por si la rampa cambia de inclinación
+		if (Physics.Raycast(point + normal * 2f, -normal, out RaycastHit spot, 6f,
+				weightsGroundLayers, QueryTriggerInteraction.Ignore))
+		{
+			point = spot.point;
+			normal = spot.normal;
+		}
+
+		// 4) Modelo de pie sobre la superficie: su cara visible mira a la normal,
+		//    y la parte de arriba del modelo apunta cuesta arriba.
+		Vector3 up = normal.normalized;
+		Vector3 forward = Vector3.ProjectOnPlane(player.transform.forward, normal).normalized;
+		Quaternion rot = Quaternion.LookRotation(forward, up);
+		Vector3 pos = point + normal * weightsSurfaceOffset;
+
+		var pills = Instantiate(weightsPrefab, pos, rot);
+		pills.GetComponent<WeightsSpawn>().Init(weightsMultiplier, weightsDuration);
+		pills.Spawn();
+	}
 }

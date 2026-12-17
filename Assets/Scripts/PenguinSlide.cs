@@ -50,6 +50,10 @@ public class PenguinSlide : NetworkBehaviour
     //Lo escribe el servidor y lo lee el dueño
     private readonly NetworkVariable<float> _rankMultiplier = new NetworkVariable<float>(1f);
 
+    //Permite comprobar si el jugador en cuestión tiene las pesas encima
+    PlayerPowerUpHolder PUH;
+	[SerializeField] private float weightsSlow = 0.9f;
+
     private bool _sliding;
     private float _speed;
     private Vector3 _slideDir = Vector3.forward; //Ultima direccion de deslizamiento
@@ -72,6 +76,7 @@ public class PenguinSlide : NetworkBehaviour
         if (input == null) input = GetComponent<StarterAssetsInputs>();
         if (effects == null) effects = GetComponent<PlayerEffects>();
         if (animator == null) animator = GetComponent<Animator>();
+        if (PUH == null) PUH = GetComponent<PlayerPowerUpHolder>();
 
         //Validar animator
         if (animator != null)
@@ -241,6 +246,10 @@ public class PenguinSlide : NetworkBehaviour
         }
 
         controller.Move(velocity * dt);
+
+        if (PUH._current.Value == PowerUps.Weights){
+            _speed *= weightsSlow;
+        }
     }
 
     //Orientar al deslizamiento (rotacion propia, ignora lo que haga el ThirdPersonController con W/A/S/D)
