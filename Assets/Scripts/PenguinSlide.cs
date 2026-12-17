@@ -110,7 +110,13 @@ public class PenguinSlide : NetworkBehaviour
             else if (position == total) multiplier = lastPlaceMultiplier;
         }
 
-        _rankMultiplier.Value = multiplier;
+		if (PUH._current.Value == PowerUps.Weights)
+		{
+			_rankMultiplier.Value = multiplier * weightsSlow;
+		} else
+        {
+			_rankMultiplier.Value = multiplier;
+		}
     }
 
     private void Update()
@@ -246,10 +252,6 @@ public class PenguinSlide : NetworkBehaviour
         }
 
         controller.Move(velocity * dt);
-
-        if (PUH._current.Value == PowerUps.Weights){
-            _speed *= weightsSlow;
-        }
     }
 
     //Orientar al deslizamiento (rotacion propia, ignora lo que haga el ThirdPersonController con W/A/S/D)
