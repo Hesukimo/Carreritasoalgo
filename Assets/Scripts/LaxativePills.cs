@@ -8,7 +8,7 @@ using UnityEngine;
 /// </summary>
 public class LaxativePills : NetworkBehaviour
 {
-	[SerializeField] private float lifetime = 9000000f;
+	[SerializeField] private float lifetime = 7.5f;
 
 	private float _multiplier = 5f;
 	private float _boostDuration = 1.5f;
